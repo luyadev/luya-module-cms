@@ -15,7 +15,9 @@ use luya\cms\admin\controllers\PageController;
 use luya\cms\admin\helpers\MenuHelper;
 use luya\cms\admin\Module;
 use luya\cms\models\Nav;
+use luya\cms\models\NavItem;
 use luya\cms\models\NavItemPageBlockItem;
+use luya\cms\Website;
 use luya\testsuite\scopes\PermissionScope;
 use luya\testsuite\traits\CmsDatabaseTableTrait;
 use ReflectionClass;
@@ -181,12 +183,14 @@ class PagePermissionTest extends WebModelTestCase
     {
         // no page has the id 99, none of the actions changes something
         $params = array_fill_keys(['id', 'navId', 'navItemId', 'navItemPageId', 'moveItemId', 'droppedOnCatId', 'droppedBeforeItemId', 'droppedAfterItemId', 'droppedOnItemId', 'navItemType', 'langId', 'containerId', 'prevId', 'placeholderVar', 'hiddenStatus', 'homeState', 'offlineStatus', 'module', 'controller'], 99);
+        $params['droppedOnCatId'] = 1;
+        $body = $route === Module::ROUTE_PAGE_CREATE ? ['nav_container_id' => 1] : [];
         $others = array_diff([self::CMS, self::PERMISSIONS, Module::ROUTE_CONFIG, Module::ROUTE_PAGE_DRAFTS, ...self::PAGE_ROUTES], [$route]);
 
-        $this->runScope($others, [], fn ($scope) => $this->assertFalse($this->isAllowed($scope, $class, $action, $params)));
-        $this->runScope([$route], [], fn ($scope) => $this->assertTrue($this->isAllowed($scope, $class, $action, $params)));
+        $this->runScope($others, [], fn ($scope) => $this->assertFalse($this->isAllowed($scope, $class, $action, $params, $body)));
+        $this->runScope([$route], [], fn ($scope) => $this->assertTrue($this->isAllowed($scope, $class, $action, $params, $body)));
         // api users do not get more access than before
-        $this->runScope([$route], [], fn ($scope) => $this->assertFalse($this->isAllowed($scope, $class, $action, $params)), 1);
+        $this->runScope([$route], [], fn ($scope) => $this->assertFalse($this->isAllowed($scope, $class, $action, $params, $body)), 1);
     }
 
     public function testCachedResponseNeedsPermission()
@@ -377,6 +381,88 @@ class PagePermissionTest extends WebModelTestCase
 
         // the website belongs to other users
         $this->runScope(self::PAGE_ROUTES, $apis, fn ($scope) => $this->assertWrites(false, $scope, 1), 0, '[{"value":99}]');
+    }
+
+    private function addSecondWebsite(bool $allowed)
+    {
+        $this->insertRow('cms_website', [
+            'id' => 2, 'name' => 'other', 'host' => 'other.test', 'aliases' => '', 'is_default' => 0,
+            'is_active' => 1, 'is_deleted' => 0, 'user_ids' => $allowed ? '[{"value":0}]' : '[{"value":99}]', 'group_ids' => '[]',
+        ]);
+        $this->insertRow('cms_nav_container', ['id' => 2, 'name' => 'other', 'alias' => 'other', 'website_id' => 2, 'is_deleted' => 0]);
+        Nav::updateAll(['nav_container_id' => 2], ['id' => 2]);
+        $this->app->request->setHostInfo('http://default.test');
+        $this->app->set('website', ['class' => Website::class]);
+        $this->assertEquals(1, $this->app->website->current['id']);
+    }
+
+    public function testEditOnSecondWebsite()
+    {
+        $this->runScope(self::PAGE_ROUTES, [self::BLOCKS => [true, true, true]], function (PermissionScope $scope) {
+            $this->addSecondWebsite(true);
+            $scope->loginUser();
+            $module = $this->app->getModule('cmsadmin');
+            $this->assertTrue($module->canSchedule(Nav::class, 'is_hidden', '2'));
+            $this->assertTrue($module->canSchedule(NavItemPageBlockItem::class, 'is_hidden', '2'));
+
+            $this->app->request->setBodyParams(['layout_file' => 'other']);
+            $this->assertTrue($scope->runControllerAction(new NavController('nav', $module), 'update', ['id' => 2], 'POST'));
+            $this->assertSame('other', Nav::findOne(2)->layout_file);
+            $this->app->request->setBodyParams(['title' => 'New title']);
+            $scope->runControllerAction(new NavItemController('item', $module), 'update-item', ['navItemId' => 2], 'POST');
+            $this->assertSame('New title', NavItem::findOne(2)->title);
+            $scope->runControllerAction(new NavController('nav', $module), 'toggle-offline', ['navId' => 2, 'offlineStatus' => 1]);
+            $this->assertEquals(1, Nav::findOne(2)->is_offline);
+            $this->app->request->setBodyParams(['is_hidden' => 1]);
+            $scope->runControllerAction(new NavItemPageBlockItemController(self::BLOCKS, $module), 'update', ['id' => 2], 'PUT');
+            $this->assertEquals(1, NavItemPageBlockItem::findOne(2)->is_hidden);
+
+            $move = $scope->runControllerAction(new NavItemController('item', $module), 'move-to-container', ['moveItemId' => 4, 'droppedOnCatId' => 2]);
+            $this->assertTrue($move['success']);
+            $this->assertEquals(2, Nav::findOne(4)->nav_container_id);
+        });
+    }
+
+    public function testHomepageOnSecondWebsite()
+    {
+        $this->runScope(self::PAGE_ROUTES, [], function (PermissionScope $scope) {
+            $this->addSecondWebsite(true);
+            Nav::updateAll(['is_home' => 1], ['id' => 1]);
+            Nav::updateAll(['is_home' => 1, 'nav_container_id' => 2, 'parent_nav_id' => 0], ['id' => 4]);
+            $controller = new NavController('nav', $this->app->getModule('cmsadmin'));
+            $scope->runControllerAction($controller, 'toggle-home', ['navId' => 2, 'homeState' => 1]);
+            $this->assertEquals([1, 2], Nav::find()->select('id')->where(['is_home' => 1])->orderBy('id')->column());
+        });
+    }
+
+    public static function restrictedDestinations()
+    {
+        yield 'move' => [NavItemController::class, 'move-to-container', ['moveItemId' => 1, 'droppedOnCatId' => 2], []];
+        yield 'change container' => [NavController::class, 'update', ['id' => 1], ['nav_container_id' => 2]];
+        yield 'change parent only' => [NavController::class, 'update', ['id' => 1], ['parent_nav_id' => 2]];
+        $page = ['title' => 'New', 'alias' => 'new', 'lang_id' => 1, 'description' => '', 'layout_id' => 1, 'module_name' => 'cms', 'redirect' => ['type' => 1, 'value' => 1]];
+        foreach (['create-page', 'create-module', 'create-redirect'] as $action) {
+            yield $action => [NavController::class, $action, [], $page + ['nav_container_id' => 2, 'parent_nav_id' => 0]];
+            yield $action . ' under parent' => [NavController::class, $action, [], $page + ['nav_container_id' => 1, 'parent_nav_id' => 2]];
+        }
+    }
+
+    /**
+     * @dataProvider restrictedDestinations
+     */
+    public function testRestrictedDestination($class, $action, $params, $body)
+    {
+        $this->runScope(self::PAGE_ROUTES, [], function (PermissionScope $scope) use ($class, $action, $params, $body) {
+            $this->addSecondWebsite(false);
+            $before = $this->contents();
+            $this->app->request->setBodyParams($body);
+            try {
+                $scope->runControllerAction(new $class('nav', $this->app->getModule('cmsadmin')), $action, $params, $body ? 'POST' : 'GET');
+                $this->fail('Expected the destination website to be refused.');
+            } catch (ForbiddenHttpException) {
+                $this->assertSame($before, $this->contents());
+            }
+        });
     }
 
     private function contents()

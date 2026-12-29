@@ -53,6 +53,13 @@ trait PagePermissionTrait
         }
     }
 
+    protected function checkContainerAccess($containerId)
+    {
+        if (!is_scalar($containerId) || !MenuHelper::canUseContainer($containerId)) {
+            throw new ForbiddenHttpException("Unable to place a page on this website due to permission restrictions.");
+        }
+    }
+
     /**
      * Ensure the current user has the given permission for page blocks.
      *

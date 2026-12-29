@@ -4,6 +4,7 @@ namespace luya\cms\admin\apis;
 
 use luya\admin\models\TagRelation;
 use luya\admin\models\UserOnline;
+use luya\cms\admin\helpers\MenuHelper;
 use luya\cms\admin\Module;
 use luya\cms\admin\traits\PagePermissionTrait;
 use luya\cms\models\Log;
@@ -77,6 +78,13 @@ class NavController extends \luya\admin\base\RestController
         $this->checkPageAccess($model);
 
         $model->attributes = Yii::$app->request->bodyParams;
+
+        if ($model->isAttributeChanged('nav_container_id', false)) {
+            $this->checkContainerAccess($model->nav_container_id);
+        }
+        if ($model->parent_nav_id && $model->isAttributeChanged('parent_nav_id', false)) {
+            $this->checkPageAccess(Nav::findOne($model->parent_nav_id));
+        }
 
         if ($model->isAttributeChanged('is_deleted', false) && !Yii::$app->adminuser->canRoute(Module::ROUTE_PAGE_DELETE)) {
             throw new ForbiddenHttpException("Unable to remove this page due to permission restrictions.");
@@ -278,14 +286,14 @@ class NavController extends \luya\admin\base\RestController
     public function actionToggleHome($navId, $homeState)
     {
         /** @var Nav $item */
-        $item = Nav::find()->with('navContainer')->where(['id' => $navId])->one();
+        $item = Nav::findOne($navId);
         $this->checkPageAccess($item);
         $this->menuFlush();
         if ($homeState == 1) {
             $navIds = (new Query())
                 ->from(Nav::tableName())
                 ->leftJoin(NavContainer::tableName(), 'cms_nav_container.id = nav_container_id')
-                ->where(['website_id' => $item->navContainer->website_id])
+                ->where(['website_id' => MenuHelper::containerWebsiteQuery($item->nav_container_id)])
                 ->select('cms_nav.id')
                 ->column();
             Nav::updateAll(['is_home' => false], ['id' => $navIds]);
@@ -413,6 +421,14 @@ class NavController extends \luya\admin\base\RestController
         return $model->update(true, ['is_deleted']);
     }
 
+    private function creationContainer($parentNavId)
+    {
+        $containerId = $parentNavId ? Nav::findOne($parentNavId)?->nav_container_id : $this->postArg('nav_container_id');
+        $this->checkContainerAccess($containerId);
+
+        return $containerId;
+    }
+
     /**
      * Create a new nav entry for the type page (nav_id will be created.
      *
@@ -424,11 +440,7 @@ class NavController extends \luya\admin\base\RestController
         $model = new Nav();
         $fromDraft = $this->postArg('use_draft');
         $parentNavId = $this->postArg('parent_nav_id') ?: null;
-        $navContainerId = $this->postArg('nav_container_id');
-
-        if (!empty($parentNavId)) {
-            $navContainerId = Nav::findOne($parentNavId)->nav_container_id;
-        }
+        $navContainerId = $this->creationContainer($parentNavId);
 
         if (!empty($fromDraft)) {
             $create = $model->createPageFromDraft($parentNavId, $navContainerId, $this->postArg('lang_id'), $this->postArg('title'), $this->postArg('alias'), $this->postArg('description'), $this->postArg('from_draft_id'), $this->postArg('is_draft'));
@@ -465,11 +477,7 @@ class NavController extends \luya\admin\base\RestController
         $model = new Nav();
 
         $parentNavId = $this->postArg('parent_nav_id');
-        $navContainerId = $this->postArg('nav_container_id');
-
-        if (!empty($parentNavId)) {
-            $navContainerId = Nav::findOne($parentNavId)->nav_container_id;
-        }
+        $navContainerId = $this->creationContainer($parentNavId);
 
         $create = $model->createModule(
             $parentNavId,
@@ -521,11 +529,7 @@ class NavController extends \luya\admin\base\RestController
         $model = new Nav();
 
         $parentNavId = $this->postArg('parent_nav_id');
-        $navContainerId = $this->postArg('nav_container_id');
-
-        if (!empty($parentNavId)) {
-            $navContainerId = Nav::findOne($parentNavId)->nav_container_id;
-        }
+        $navContainerId = $this->creationContainer($parentNavId);
 
         $redirect = $this->postArg('redirect');
 

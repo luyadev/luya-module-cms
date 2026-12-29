@@ -18,7 +18,7 @@ There are no migrations and no new permissions. The permissions which hide a but
 
 + An editor needs *Page Edit* and, for the content, *Page Content Blocks* with add, edit and delete. *Create new page*, *Delete Page* and *Templates Edit* are only needed for these tasks. Copying a page, including copying it as a template, needs *Page Edit* and *Create new page*. After saving a template, editors without *Templates Edit* stay on the current page and see the confirmation.
 + The homepage, visibility, properties, tags, versions, translations and the position of a page belong to *Page Edit*.
-+ A group which is limited to certain pages can not change other pages anymore, also not if a page is opened with a link, for example from the dashboard. The same applies to websites which are restricted to certain users or groups.
++ Editing an existing page requires access to its website and permission for that page, even when opened from a dashboard link. Creating a page, module or redirect and moving a page require access to the destination website. A change of parent on an existing page also checks the new parent. Page-level group limits do not restrict where pages can be created within an allowed website.
 + Changing the configuration needs *CMS Configurations*, the page permission overview needs its own permission.
 + API users (tokens) still have no access to these apis by default. With `apiUserAllowActionsWithoutPermissions` they now need the page permissions as well.
 

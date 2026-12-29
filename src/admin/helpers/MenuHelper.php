@@ -6,6 +6,7 @@ use luya\admin\models\Group;
 use luya\admin\models\User;
 use luya\cms\admin\Module;
 use luya\cms\models\Nav;
+use luya\cms\models\NavContainer;
 use luya\helpers\ArrayHelper;
 use Yii;
 use yii\db\Query;
@@ -81,12 +82,26 @@ class MenuHelper
             return Yii::$app->adminuser->canRoute(Module::ROUTE_PAGE_DRAFTS);
         }
 
+        return self::canUseContainer($nav->nav_container_id) && self::hasPagePermission($nav->id);
+    }
+
+    /**
+     * NavContainer::find() is scoped to the current host. The admin can edit several websites.
+     */
+    public static function containerWebsiteQuery($containerId): Query
+    {
+        return (new Query())->select('website_id')->from(NavContainer::tableName())->where(['id' => $containerId]);
+    }
+
+    public static function canUseContainer($containerId): bool
+    {
         $website = (new Query())
+            ->select(['user_ids', 'group_ids'])
             ->from('cms_website')
-            ->where(['id' => $nav->navContainer->website_id ?? null])
+            ->where(['id' => self::containerWebsiteQuery($containerId)])
             ->one();
 
-        return $website && self::checkUserWebsitePermissions($website) && self::hasPagePermission($nav->id);
+        return $website && self::checkUserWebsitePermissions($website);
     }
 
     /**

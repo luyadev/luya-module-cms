@@ -479,6 +479,7 @@ class NavItemController extends \luya\admin\base\RestController
     public function actionMoveToContainer($moveItemId, $droppedOnCatId)
     {
         $this->checkPageAccess(Nav::findOne($moveItemId));
+        $this->checkContainerAccess($droppedOnCatId);
 
         return ['success' => Nav::moveToContainer($moveItemId, $droppedOnCatId)];
     }
