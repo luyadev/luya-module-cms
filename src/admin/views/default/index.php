@@ -112,7 +112,7 @@ use luya\cms\admin\Module;
                             <i class="material-icons" ng-if="log.is_deletion == 1">delete</i>
                             <small class="pr-4"><i>{{log.timestamp * 1000 | date:"HH:mm"}}</i></small>
                             <small class="pr-4">{{ log.user.firstname }} {{log.user.lastname}}</small>
-	                        <small><span compile-html ng-bind-html="log.action | trustAsUnsafe"></span></small>
+	                        <small><span ng-bind-html="log.action | trustAsUnsafe"></span></small>
 	                    </div>
 	                </div>
 	            </div>

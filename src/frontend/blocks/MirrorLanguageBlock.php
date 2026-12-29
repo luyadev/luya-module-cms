@@ -10,6 +10,7 @@ use luya\cms\helpers\BlockHelper;
 use luya\cms\models\NavItem;
 use luya\cms\models\NavItemPage;
 use luya\cms\models\NavItemPageBlockItem;
+use luya\helpers\Html;
 use Yii;
 
 /**
@@ -70,7 +71,10 @@ class MirrorLanguageBlock extends PhpBlock
             return '<div>'.Module::t('block_mirror_admin_empty_language').'</div>';
         }
 
-        return '<div>'.Module::t('block_mirror_admin_configured_language', ['name' => Lang::find()->where(['id' => $this->getVarValue('language')])->select(['name'])->scalar()]).'</div>';
+        $name = Html::encode(Lang::find()->where(['id' => $this->getVarValue('language')])->select(['name'])->scalar());
+
+        // the return value is a twig template, the name must not be able to contain twig code
+        return '<div>'.Module::t('block_mirror_admin_configured_language', ['name' => str_replace('{', '&#123;', $name)]).'</div>';
     }
 
     /**

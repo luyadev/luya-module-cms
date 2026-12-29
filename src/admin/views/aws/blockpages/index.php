@@ -8,8 +8,10 @@
  */
 
 use luya\cms\admin\Module;
+use luya\helpers\Html;
 
 ?>
+<?php // the ui compiles this view: ng-non-bindable keeps AngularJS from evaluating stored values.?>
 <table class="table table-striped table-hover table-bordered">
 <thead>
 <tr>
@@ -33,10 +35,10 @@ use luya\cms\admin\Module;
                     <?= $block->navItemPage->forceNavItem->nav->is_offline ? 'cloud_off' : 'cloud_queue'; ?>
                 </i>
 
-                <a class="ml-2" ui-sref="custom.cmsedit({ navId : <?= $block->navItemPage->forceNavItem->nav_id; ?>, templateId: 'cmsadmin/default/index'})"><?= $block->navItemPage->forceNavItem->title; ?></a>
+                <a class="ml-2" ui-sref="custom.cmsedit({ navId : <?= $block->navItemPage->forceNavItem->nav_id; ?>, templateId: 'cmsadmin/default/index'})"><span ng-non-bindable><?= Html::encode($block->navItemPage->forceNavItem->title); ?></span></a>
             </td>
-            <td><?= $block->navItemPage->forceNavItem->lang->name; ?></td>
-            <td><?= $block->navItemPage->version_alias; ?></td>
+            <td ng-non-bindable><?= Html::encode($block->navItemPage->forceNavItem->lang->name, false); ?></td>
+            <td ng-non-bindable><?= Html::encode($block->navItemPage->version_alias); ?></td>
             <td><?= Yii::$app->formatter->asBoolean(!$block->is_hidden); ?></td>
             <td><?= Yii::$app->formatter->asDate($block->navItemPage->forceNavItem->timestamp_update); ?></td>
             <td><?= Yii::$app->formatter->asDate($block->navItemPage->forceNavItem->timestamp_create); ?></td>

@@ -8,6 +8,7 @@ use luya\admin\models\User;
 use luya\admin\ngrest\base\NgRestModel;
 use luya\admin\ngrest\plugins\SelectRelationActiveQuery;
 use luya\cms\admin\Module;
+use luya\helpers\Html;
 use luya\helpers\Json;
 use Yii;
 use yii\base\InvalidArgumentException;
@@ -240,30 +241,32 @@ class Log extends NgRestModel
     public function getAction()
     {
         $tableName = StorageFile::cleanBaseTableName($this->table_name);
+        // the messages contain html, the names of pages and blocks do not
+        $info = Html::encode($this->rowDescriber);
 
         if ($this->is_insertion) {
             return match ($tableName) {
-                "cms_nav_item" => Module::t('log_action_insert_cms_nav_item', ['info' => $this->rowDescriber]),
-                "cms_nav" => Module::t('log_action_insert_cms_nav', ['info' => $this->rowDescriber]),
-                "cms_nav_item_page_block_item" => Module::t('log_action_insert_cms_nav_item_page_block_item', ['info' => $this->rowDescriber]),
-                default => Module::t('log_action_insert_unkown', ['info' => $this->rowDescriber]),
+                "cms_nav_item" => Module::t('log_action_insert_cms_nav_item', ['info' => $info]),
+                "cms_nav" => Module::t('log_action_insert_cms_nav', ['info' => $info]),
+                "cms_nav_item_page_block_item" => Module::t('log_action_insert_cms_nav_item_page_block_item', ['info' => $info]),
+                default => Module::t('log_action_insert_unkown', ['info' => $info]),
             };
         }
 
         if ($this->is_update) {
             return match ($tableName) {
-                "cms_nav_item" => Module::t('log_action_update_cms_nav_item', ['info' => $this->rowDescriber]),
-                "cms_nav" => Module::t('log_action_update_cms_nav', ['info' => $this->rowDescriber]),
-                "cms_nav_item_page_block_item" => Module::t('log_action_update_cms_nav_item_page_block_item', ['info' => $this->rowDescriber]),
-                default => Module::t('log_action_update_unkown', ['info' => $this->rowDescriber]),
+                "cms_nav_item" => Module::t('log_action_update_cms_nav_item', ['info' => $info]),
+                "cms_nav" => Module::t('log_action_update_cms_nav', ['info' => $info]),
+                "cms_nav_item_page_block_item" => Module::t('log_action_update_cms_nav_item_page_block_item', ['info' => $info]),
+                default => Module::t('log_action_update_unkown', ['info' => $info]),
             };
         }
 
         if ($this->is_deletion) {
             return match ($tableName) {
-                "cms_nav_item" => Module::t('log_action_delete_cms_nav_item', ['info' => $this->rowDescriber]),
-                "cms_nav" => Module::t('log_action_delete_cms_nav', ['info' => $this->rowDescriber]),
-                "cms_nav_item_page_block_item" => Module::t('log_action_delete_cms_nav_item_page_block_item', ['info' => $this->rowDescriber]),
+                "cms_nav_item" => Module::t('log_action_delete_cms_nav_item', ['info' => $info]),
+                "cms_nav" => Module::t('log_action_delete_cms_nav', ['info' => $info]),
+                "cms_nav_item_page_block_item" => Module::t('log_action_delete_cms_nav_item_page_block_item', ['info' => $info]),
                 default => Module::t('log_action_delete_unkown'),
             };
         }
