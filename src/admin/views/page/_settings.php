@@ -94,7 +94,7 @@ use luya\cms\admin\Module;
             <div ng-switch-when="8">
                 <h1><?= Module::t('page_update_actions_deepcopyastemplate_title'); ?></h1>
                 <p><?= Module::t('page_update_actions_deepcopyastemplate_text'); ?></p>
-                <p><button type="button" class="btn btn-save btn-icon" ng-click="createDeepPageCopyAsTemplate(<?= json_encode(Yii::$app->adminuser->canRoute(Module::ROUTE_PAGE_DRAFTS)); ?>)"><?= Module::t('page_update_actions_deepcopyastemplate_btn'); ?></button></p>
+                <p><button type="button" class="btn btn-save btn-icon" ng-click="createDeepPageCopyAsTemplate(<?= Yii::$app->adminuser->canRoute(Module::ROUTE_PAGE_DRAFTS) ? 'true' : 'false'; ?>)"><?= Module::t('page_update_actions_deepcopyastemplate_btn'); ?></button></p>
             </div>
             <?php endif; ?>
         </div>
