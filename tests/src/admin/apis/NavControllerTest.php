@@ -16,6 +16,27 @@ class NavControllerTest extends WebModelTestCase
     use CmsDatabaseTableTrait;
 
     /**
+     * All permissions for the pages of the test, which belong to a website without restrictions.
+     */
+    private function allowPages(PermissionScope $scope)
+    {
+        foreach ([Module::ROUTE_PAGE_CREATE, Module::ROUTE_PAGE_UDPATE, Module::ROUTE_PAGE_DELETE] as $id => $route) {
+            $this->assignGroupAuth($scope->groupId, $this->addPermissionRoute(1000 + $id, $route));
+        }
+
+        $this->createCmsNavPermissionFixture();
+        $this->createCmsWebsiteFixture();
+        $this->createCmsNavContainerFixture();
+        $db = $this->app->db;
+        $db->createCommand()->update('admin_group', ['is_deleted' => 0])->execute();
+        $db->createCommand()->delete('cms_website')->execute();
+        $db->createCommand()->insert('cms_website', ['id' => 1, 'name' => 'default', 'host' => '', 'aliases' => '', 'is_default' => 1, 'is_active' => 1, 'is_deleted' => 0, 'user_ids' => '[{"value":0}]', 'group_ids' => '[]'])->execute();
+        $db->createCommand()->delete('cms_nav_container')->execute();
+        $db->createCommand()->insert('cms_nav_container', ['id' => 1, 'name' => 'default', 'alias' => 'default', 'website_id' => 1, 'is_deleted' => 0])->execute();
+        $db->createCommand()->update('cms_nav', ['nav_container_id' => 1, 'is_draft' => 0])->execute();
+    }
+
+    /**
      * @runInSeparateProcess
      */
     public function testActionTags()
@@ -40,6 +61,7 @@ class NavControllerTest extends WebModelTestCase
                 ]
             ]);
 
+            $this->allowPages($scope);
             $ctrl = new NavController('nav', $this->app);
 
             $this->app->request->setBodyParams([1]);
@@ -69,6 +91,7 @@ class NavControllerTest extends WebModelTestCase
                     'id' => 1,
                 ]
             ]);
+            $this->allowPages($scope);
             $ctrl = new NavController('nav', $this->app);
             $this->expectException('yii\web\NotFoundHttpException');
             $scope->runControllerAction($ctrl, 'save-tags', ['id' => 123]);
@@ -118,7 +141,7 @@ class NavControllerTest extends WebModelTestCase
             $this->createCmsLog();
 
             $scope->createAndAllowRoute('webmodel/nav/delete');
-            $scope->createAndAllowRoute(Module::ROUTE_PAGE_DELETE);
+            $this->allowPages($scope);
             $ctrl = new NavController('nav', $this->app);
             $r = $scope->runControllerAction($ctrl, 'delete', ['navId' => 1]);
 
@@ -153,6 +176,7 @@ class NavControllerTest extends WebModelTestCase
             $this->createCmsLog();
 
             $scope->createAndAllowRoute('webmodel/nav/get-properties');
+            $this->allowPages($scope);
             $ctrl = new NavController('nav', $this->app);
             $r = $scope->runControllerAction($ctrl, 'get-properties', ['navId' => 1]);
 
@@ -180,6 +204,7 @@ class NavControllerTest extends WebModelTestCase
             $this->createCmsLog();
 
             $scope->createAndAllowRoute('webmodel/nav/get-properties');
+            $this->allowPages($scope);
             $ctrl = new NavController('nav', $this->app);
             $r = $scope->runControllerAction($ctrl, 'get-properties', ['navId' => 1]);
 
@@ -207,6 +232,7 @@ class NavControllerTest extends WebModelTestCase
             $this->createCmsLog();
 
             $scope->createAndAllowRoute('webmodel/nav/get-properties');
+            $this->allowPages($scope);
             $ctrl = new NavController('nav', $this->app);
             $this->expectException(NotFoundHttpException::class);
             $r = $scope->runControllerAction($ctrl, 'get-properties', ['navId' => 123]);
@@ -245,6 +271,7 @@ class NavControllerTest extends WebModelTestCase
             $this->createCmsLog();
 
             $scope->createAndAllowRoute('webmodel/nav/deep-page-copy-as-template');
+            $this->allowPages($scope);
             $ctrl = new NavController('nav', $this->app);
             $scope->getApp()->request->setBodyParams(['navId' => 1]);
             $r = $scope->runControllerAction($ctrl, 'deep-page-copy-as-template');
@@ -289,6 +316,7 @@ class NavControllerTest extends WebModelTestCase
             $this->createCmsLog();
 
             $scope->createAndAllowRoute('webmodel/nav/deep-page-copy-as-template');
+            $this->allowPages($scope);
             $ctrl = new NavController('nav', $this->app);
             $scope->getApp()->request->setBodyParams(['navId' => 1]);
             $r = $scope->runControllerAction($ctrl, 'deep-page-copy-as-template');
@@ -363,6 +391,7 @@ class NavControllerTest extends WebModelTestCase
             $this->assertEquals(1, (int)$nav2Model->is_home);
 
             $scope->createAndAllowRoute('webmodel/nav/toggle-home');
+            $this->allowPages($scope);
             $ctrl = new NavController('nav', $this->app);
 
             // toggle home from nav2 to nav1

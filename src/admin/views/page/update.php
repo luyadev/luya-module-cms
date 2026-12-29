@@ -74,12 +74,14 @@ use luya\cms\helpers\Url;
                             <a class="dropdown-item" ng-click="togglePageSettingsOverlay(2)" ng-if="propertiesData.length > 0">
                                 <i class="material-icons">menu_open</i> <span><?= Module::t('view_update_properties_title'); ?></span>
                             </a>
+                            <?php if (Yii::$app->adminuser->canRoute(Module::ROUTE_PAGE_CREATE)): ?>
                             <a class="dropdown-item" ng-click="togglePageSettingsOverlay(4)">
                                 <i class="material-icons">content_copy</i> <span><?= Module::t('page_update_actions_deepcopy_title'); ?></span>
                             </a>
                             <a class="dropdown-item" ng-click="togglePageSettingsOverlay(8)">
                                 <i class="material-icons">collections</i> <span><?= Module::t('page_update_actions_deepcopyastemplate_title'); ?></span>
                             </a>
+                            <?php endif; ?>
                             <a class="dropdown-item" ng-show="!isDraft" ng-click="togglePageSettingsOverlay(5)">
                                 <i class="material-icons">home</i> <span><?= Module::t('cmsadmin_settings_homepage_title'); ?></span>
                             </a>

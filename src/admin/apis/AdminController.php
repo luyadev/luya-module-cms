@@ -3,6 +3,8 @@
 namespace luya\cms\admin\apis;
 
 use luya\admin\helpers\Angular;
+use luya\cms\admin\Module;
+use luya\cms\admin\traits\PagePermissionTrait;
 use luya\cms\base\BlockInterface;
 use luya\cms\models\BlockGroup;
 use luya\cms\models\Config;
@@ -12,6 +14,7 @@ use luya\helpers\ArrayHelper;
 use luya\helpers\ObjectHelper;
 use Yii;
 use yii\base\InvalidArgumentException;
+use yii\web\ForbiddenHttpException;
 
 /**
  * Admin Api delievers common api tasks like blocks and layouts.
@@ -21,6 +24,22 @@ use yii\base\InvalidArgumentException;
  */
 class AdminController extends \luya\admin\base\RestController
 {
+    use PagePermissionTrait;
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function requiredRoute($actionId)
+    {
+        return match ($actionId) {
+            // loaded for every user when the admin starts
+            'data-blocks', 'data-layouts' => null,
+            // everybody can read it, writing is checked in the action
+            'config' => null,
+            default => 'cmsadmin/default/index',
+        };
+    }
+
     /**
      * Return the general cms page configuration.
      *
@@ -30,6 +49,10 @@ class AdminController extends \luya\admin\base\RestController
     {
         // valid keys
         $keys = [Config::HTTP_EXCEPTION_NAV_ID];
+
+        if (Yii::$app->request->bodyParams && !Yii::$app->adminuser->canRoute(Module::ROUTE_CONFIG)) {
+            throw new ForbiddenHttpException("Unable to update the configuration due to permission restrictions.");
+        }
 
         foreach (Yii::$app->request->bodyParams as $key => $value) {
             if (in_array($key, $keys)) {

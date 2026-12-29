@@ -26,6 +26,7 @@ class NavItemControllerTest extends WebModelTestCase
             ]
         ]);
 
+        $this->createCmsNavFixture();
         $this->createCmsNavItemFixture([
             1 => [
                 'id' => 1,

@@ -4,6 +4,7 @@ namespace luya\cms\admin\apis;
 
 use luya\admin\models\Group;
 use luya\cms\admin\helpers\MenuHelper;
+use luya\cms\admin\traits\PagePermissionTrait;
 use luya\cms\models\Nav;
 use luya\cms\models\NavContainer;
 use luya\cms\models\Website;
@@ -20,6 +21,21 @@ use yii\db\Query;
  */
 class MenuController extends \luya\admin\base\RestController
 {
+    use PagePermissionTrait;
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function requiredRoute($actionId)
+    {
+        return match ($actionId) {
+            // loaded for every user when the admin starts, link fields of other modules need it
+            'data-menu' => null,
+            'items' => 'cmsadmin/default/index',
+            default => 'cmsadmin/permission/index',
+        };
+    }
+
     /**
      * Returns an array with all data for the admin menu.
      *

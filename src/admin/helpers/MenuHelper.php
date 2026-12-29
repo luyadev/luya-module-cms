@@ -4,6 +4,7 @@ namespace luya\cms\admin\helpers;
 
 use luya\admin\models\Group;
 use luya\admin\models\User;
+use luya\cms\admin\Module;
 use luya\cms\models\Nav;
 use luya\helpers\ArrayHelper;
 use Yii;
@@ -40,7 +41,6 @@ class MenuHelper
                 ])
                 ->asArray()
                 ->all();
-            self::loadInheritanceData(0);
 
             $data = [];
 
@@ -55,24 +55,7 @@ class MenuHelper
                 // the user have "page edit" permission, now we can check if the this group has more fined tuned permisionss from the
                 // cms_nav_permissions table or not
                 if ($item['is_editable']) {
-                    $permitted = false;
-                    // check permissions for all groups, if alreay permited skip
-                    foreach (Yii::$app->adminuser->identity->groups as $group) {
-                        if ($permitted) {
-                            continue;
-                        }
-
-                        $permitted = self::navGroupPermission($item['id'], $group->id);
-                    }
-
-                    // if not yet permitted, check in inheritance table.
-                    if (!$permitted) {
-                        $value = self::$_inheritData[$item['id']] ?? false;
-                        if ($value === true) {
-                            $permitted = true;
-                        }
-                    }
-                    $item['is_editable'] = (int) $permitted;
+                    $item['is_editable'] = (int) self::hasPagePermission($item['id']);
                 }
                 $data[$key] = $item;
             }
@@ -80,6 +63,48 @@ class MenuHelper
         }
 
         return self::$items;
+    }
+
+    /**
+     * Whether the current user is allowed to change the given page.
+     *
+     * Checks the page permissions of the groups and the users and groups of the website. The permission to update pages
+     * in general is a route permission and is not part of this method.
+     *
+     * @return boolean
+     * @since 5.1.3
+     */
+    public static function canEditPage(Nav $nav)
+    {
+        // drafts are not listed in the page permissions, they have a permission of their own.
+        if ($nav->is_draft) {
+            return Yii::$app->adminuser->canRoute(Module::ROUTE_PAGE_DRAFTS);
+        }
+
+        $website = (new Query())
+            ->from('cms_website')
+            ->where(['id' => $nav->navContainer->website_id ?? null])
+            ->one();
+
+        return $website && self::checkUserWebsitePermissions($website) && self::hasPagePermission($nav->id);
+    }
+
+    /**
+     * Whether a group of the current user has the permission for the given page, directly or inherited from a parent page.
+     */
+    private static function hasPagePermission($navId): bool
+    {
+        foreach (Yii::$app->adminuser->identity->groups as $group) {
+            if (self::navGroupPermission($navId, $group->id)) {
+                return true;
+            }
+        }
+
+        if (self::$_inheritData === []) {
+            self::loadInheritanceData(0);
+        }
+
+        return self::$_inheritData[$navId] ?? false;
     }
 
     private static $_navItems;

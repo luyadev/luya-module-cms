@@ -113,7 +113,7 @@ use luya\helpers\Html;
                         </div>
                     </div>
                 </modal>
-                <div ng-if="!block.is_container" ng-click="toggleEdit()" class="block-front" ng-bind-html="renderTemplate(block.twig_admin, data, cfgdata, block, block.extras)"></div>
+                <div ng-if="!block.is_container" <?php if ($canBlockUpdate): ?>ng-click="toggleEdit()"<?php endif; ?> class="block-front" ng-bind-html="renderTemplate(block.twig_admin, data, cfgdata, block, block.extras)"></div>
                 <div ng-if="block.__placeholders.length" class="block-front">
                     <div class="row" ng-repeat="(inlineRowKey, row) in block.__placeholders">
                         <div class="col-xl-{{placeholder.cols}}" ng-repeat="(placeholderInlineKey, placeholder) in row track by placeholderInlineKey" ng-include="'recursion.html'"></div>

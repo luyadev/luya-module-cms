@@ -2,6 +2,10 @@
 
 namespace luya\cms\admin\apis;
 
+use luya\admin\components\Auth;
+use luya\cms\admin\Module;
+use luya\cms\admin\traits\PagePermissionTrait;
+use luya\cms\models\NavItemPage;
 use luya\cms\models\NavItemPageBlockItem;
 use Yii;
 
@@ -13,6 +17,16 @@ use Yii;
  */
 class NavItemBlockController extends \luya\admin\base\RestController
 {
+    use PagePermissionTrait;
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function requiredRoute($actionId)
+    {
+        return Module::ROUTE_PAGE_UDPATE;
+    }
+
     /**
      * Copy all attached sub blocks (referencing sourceId) into new context and update prevId to sourceId
      *
@@ -42,6 +56,9 @@ class NavItemBlockController extends \luya\admin\base\RestController
 
     public function actionCopyBlockFromStack()
     {
+        $this->checkBlockAccess(Auth::CAN_CREATE);
+        $this->checkPageAccess(NavItemPage::findOne(Yii::$app->request->getBodyParam('nav_item_page_id'))?->forceNavItem?->nav);
+
         $model = NavItemPageBlockItem::findOne((int) Yii::$app->request->getBodyParam('copyBlockId', 0));
 
         if (($model) && ((Yii::$app->request->getBodyParam('copyBlockId', 0) !== Yii::$app->request->getBodyParam('prev_id', false)))) {

@@ -3,11 +3,15 @@
 namespace luya\cms\admin;
 
 use luya\admin\components\AdminMenuBuilder;
+use luya\admin\components\Auth;
 use luya\base\CoreModuleInterface;
+use luya\cms\admin\helpers\MenuHelper;
 use luya\cms\admin\importers\BlockImporter;
 use luya\cms\admin\importers\CmslayoutImporter;
 use luya\cms\admin\importers\PropertyConsistencyImporter;
 use luya\cms\admin\importers\ThemeImporter;
+use luya\cms\models\Nav;
+use luya\cms\models\NavItemPageBlockItem;
 use luya\console\interfaces\ImportControllerInterface;
 use luya\helpers\Url;
 use Yii;
@@ -311,6 +315,32 @@ final class Module extends \luya\admin\base\Module implements CoreModuleInterfac
             ['route' => self::ROUTE_PAGE_DRAFTS, 'alias' => static::t('module_permission_edit_drafts')],
             ['route' => self::ROUTE_CONFIG, 'alias' => static::t('module_permission_update_config')],
         ];
+    }
+
+    /**
+     * Whether the current user is allowed to schedule a change of a page or a block, called by the scheduler of the admin.
+     *
+     * @param string $class
+     * @param string $attribute
+     * @param string $primaryKey
+     * @return boolean
+     * @since 5.1.3
+     */
+    public function canSchedule($class, $attribute, $primaryKey)
+    {
+        if ($class === Nav::class && in_array($attribute, ['is_hidden', 'is_offline'], true)) {
+            $nav = Nav::findOne($primaryKey);
+
+            return $nav && Yii::$app->adminuser->canRoute(self::ROUTE_PAGE_UDPATE) && MenuHelper::canEditPage($nav);
+        }
+
+        if ($class === NavItemPageBlockItem::class && $attribute === 'is_hidden') {
+            $nav = NavItemPageBlockItem::findOne($primaryKey)?->navItemPage?->forceNavItem?->nav;
+
+            return $nav && Yii::$app->adminuser->canApi('api-cms-navitempageblockitem', Auth::CAN_UPDATE) && MenuHelper::canEditPage($nav);
+        }
+
+        return false;
     }
 
     /**

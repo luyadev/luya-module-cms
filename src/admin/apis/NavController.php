@@ -5,6 +5,7 @@ namespace luya\cms\admin\apis;
 use luya\admin\models\TagRelation;
 use luya\admin\models\UserOnline;
 use luya\cms\admin\Module;
+use luya\cms\admin\traits\PagePermissionTrait;
 use luya\cms\models\Log;
 use luya\cms\models\Nav;
 use luya\cms\models\NavContainer;
@@ -32,6 +33,34 @@ use yii\web\NotFoundHttpException;
  */
 class NavController extends \luya\admin\base\RestController
 {
+    use PagePermissionTrait;
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function requiredRoute($actionId)
+    {
+        return match ($actionId) {
+            // stores the state of the page tree in the settings of the user
+            'save-cat-toggle', 'tree-history' => null,
+            'create-page', 'create-module', 'create-redirect' => Module::ROUTE_PAGE_CREATE,
+            'delete' => Module::ROUTE_PAGE_DELETE,
+            default => Module::ROUTE_PAGE_UDPATE,
+        };
+    }
+
+    /**
+     * A copy is a new page, therefore the permission to create pages is needed as well.
+     */
+    private function checkCopyAccess(Nav $nav)
+    {
+        $this->checkPageAccess($nav);
+
+        if (!Yii::$app->adminuser->canRoute(Module::ROUTE_PAGE_CREATE)) {
+            throw new ForbiddenHttpException("Unable to create a page due to permission restrictions.");
+        }
+    }
+
     private function postArg($name, $defautValue = null)
     {
         return Yii::$app->request->post($name, $defautValue);
@@ -45,7 +74,13 @@ class NavController extends \luya\admin\base\RestController
             throw new NotFoundHttpException("Unable to find nav model.");
         }
 
+        $this->checkPageAccess($model);
+
         $model->attributes = Yii::$app->request->bodyParams;
+
+        if ($model->isAttributeChanged('is_deleted', false) && !Yii::$app->adminuser->canRoute(Module::ROUTE_PAGE_DELETE)) {
+            throw new ForbiddenHttpException("Unable to remove this page due to permission restrictions.");
+        }
 
         if (!$model->save()) {
             return $this->sendModelError($model);
@@ -70,6 +105,8 @@ class NavController extends \luya\admin\base\RestController
         if (!$nav) {
             throw new InvalidCallException("Unable to find the requested model.");
         }
+
+        $this->checkCopyAccess($nav);
 
         $model = $nav->createCopy();
         foreach ($nav->navItems as $item) {
@@ -112,6 +149,8 @@ class NavController extends \luya\admin\base\RestController
         if (!$nav) {
             throw new InvalidCallException("Unable to find the requested model.");
         }
+
+        $this->checkCopyAccess($nav);
 
         $model = $nav->createCopy(true);
         foreach ($nav->navItems as $item) {
@@ -181,6 +220,8 @@ class NavController extends \luya\admin\base\RestController
 
     public function actionSaveProperties($navId)
     {
+        $this->checkPageAccess(Nav::findOne($navId));
+
         $rows = [];
 
         $doNotDeleteList = [];
@@ -221,6 +262,7 @@ class NavController extends \luya\admin\base\RestController
     public function actionToggleHidden($navId, $hiddenStatus)
     {
         $item = Nav::find()->where(['id' => $navId])->one();
+        $this->checkPageAccess($item);
 
         if ($item) {
             $this->menuFlush();
@@ -237,6 +279,7 @@ class NavController extends \luya\admin\base\RestController
     {
         /** @var Nav $item */
         $item = Nav::find()->with('navContainer')->where(['id' => $navId])->one();
+        $this->checkPageAccess($item);
         $this->menuFlush();
         if ($homeState == 1) {
             $navIds = (new Query())
@@ -262,6 +305,7 @@ class NavController extends \luya\admin\base\RestController
     public function actionToggleOffline($navId, $offlineStatus)
     {
         $item = Nav::find()->where(['id' => $navId])->one();
+        $this->checkPageAccess($item);
 
         if ($item) {
             $this->menuFlush();
@@ -317,6 +361,8 @@ class NavController extends \luya\admin\base\RestController
             throw new NotFoundHttpException("Unable to find the given nav model.");
         }
 
+        $this->checkPageAccess($model);
+
         return TagRelation::batchUpdateRelations(Yii::$app->request->bodyParams, Nav::tableName(), $id);
     }
 
@@ -331,6 +377,8 @@ class NavController extends \luya\admin\base\RestController
         if (!$model) {
             throw new NotFoundHttpException("Unable to find the given model.");
         }
+
+        $this->checkPageAccess($model);
 
         $this->menuFlush();
         // check for internal redirects
@@ -400,6 +448,7 @@ class NavController extends \luya\admin\base\RestController
      */
     public function actionCreatePageItem()
     {
+        $this->checkPageAccess(Nav::findOne($this->postArg('nav_id')));
         $this->menuFlush();
         $model = new Nav();
         $create = $model->createPageItem($this->postArg('nav_id'), $this->postArg('lang_id'), $this->postArg('title'), $this->postArg('alias'), $this->postArg('layout_id'), $this->postArg('description'));
@@ -443,6 +492,7 @@ class NavController extends \luya\admin\base\RestController
 
     public function actionCreateModuleItem()
     {
+        $this->checkPageAccess(Nav::findOne($this->postArg('nav_id')));
         $this->menuFlush();
         $model = new Nav();
         $create = $model->createModuleItem(
@@ -489,6 +539,7 @@ class NavController extends \luya\admin\base\RestController
 
     public function actionCreateRedirectItem()
     {
+        $this->checkPageAccess(Nav::findOne($this->postArg('nav_id')));
         $this->menuFlush();
         $model = new Nav();
         $redirect = $this->postArg('redirect');
@@ -505,6 +556,7 @@ class NavController extends \luya\admin\base\RestController
      */
     public function actionCreateFromPage(): bool|array
     {
+        $this->checkPageAccess(NavItem::findOne($this->postArg('id'))?->nav);
         $this->menuFlush();
         $model = new Nav();
         $response = $model->createItemLanguageCopy($this->postArg('id'), $this->postArg('toLangId'), $this->postArg('title'), $this->postArg('alias'));

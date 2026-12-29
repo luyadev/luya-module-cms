@@ -14,12 +14,14 @@ use luya\cms\admin\Module;
                 <li class="nav-item" ng-show="propertiesData.length > 0">
                     <a class="nav-link nav-link-icon" ng-click="pageSettingsOverlayTab=2" ng-class="{'active':pageSettingsOverlayTab==2}"><i class="material-icons">menu_open</i><span><?= Module::t('view_update_properties_title'); ?></span></a>
                 </li>
+                <?php if (Yii::$app->adminuser->canRoute(Module::ROUTE_PAGE_CREATE)): ?>
                 <li class="nav-item">
                     <a class="nav-link nav-link-icon" ng-click="pageSettingsOverlayTab=4" ng-class="{'active':pageSettingsOverlayTab==4}"><i class="material-icons">content_copy</i><span><?= Module::t('page_update_actions_deepcopy_title'); ?></span></a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link nav-link-icon" ng-click="pageSettingsOverlayTab=8" ng-class="{'active':pageSettingsOverlayTab==8}"><i class="material-icons">collections</i><span><?= Module::t('page_update_actions_deepcopyastemplate_title'); ?></span></a>
                 </li>
+                <?php endif; ?>
                 <li class="nav-item" ng-show="!isDraft">
                     <a class="nav-link nav-link-icon" ng-click="pageSettingsOverlayTab=5" ng-class="{'active':pageSettingsOverlayTab==5}"><i class="material-icons">home</i><span><?= Module::t('cmsadmin_settings_homepage_title'); ?></span></a>
                 </li>
@@ -65,11 +67,13 @@ use luya\cms\admin\Module;
                     <button class="btn btn-save btn-icon" type="submit"><?= Module::t('btn_save'); ?></button>
                 </form>
             </div>
+            <?php if (Yii::$app->adminuser->canRoute(Module::ROUTE_PAGE_CREATE)): ?>
             <div ng-switch-when="4">
                 <h1><?= Module::t('page_update_actions_deepcopy_title'); ?></h1>
                 <p><?= Module::t('page_update_actions_deepcopy_text'); ?></p>
                 <p><button type="button" class="btn btn-save btn-icon" ng-click="createDeepPageCopy()"><?= Module::t('page_update_actions_deepcopy_btn'); ?></button></p>
             </div>
+            <?php endif; ?>
             <div ng-switch-when="5" ng-show="!isDraft">
                 <h1><?= Module::t('cmsadmin_settings_homepage_title'); ?></h1>
                 <p><?= Module::t('view_update_homepage_info'); ?></p>
@@ -86,11 +90,13 @@ use luya\cms\admin\Module;
             </div>
             <?php endif; ?>
 
+            <?php if (Yii::$app->adminuser->canRoute(Module::ROUTE_PAGE_CREATE)): ?>
             <div ng-switch-when="8">
                 <h1><?= Module::t('page_update_actions_deepcopyastemplate_title'); ?></h1>
                 <p><?= Module::t('page_update_actions_deepcopyastemplate_text'); ?></p>
                 <p><button type="button" class="btn btn-save btn-icon" ng-click="createDeepPageCopyAsTemplate()"><?= Module::t('page_update_actions_deepcopyastemplate_btn'); ?></button></p>
             </div>
+            <?php endif; ?>
         </div>
     </div>
 </modal>

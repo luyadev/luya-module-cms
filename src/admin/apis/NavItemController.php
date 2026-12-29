@@ -2,7 +2,9 @@
 
 namespace luya\cms\admin\apis;
 
+use luya\admin\components\Auth;
 use luya\cms\admin\Module;
+use luya\cms\admin\traits\PagePermissionTrait;
 use luya\cms\Exception;
 use luya\cms\models\Layout;
 use luya\cms\models\Nav;
@@ -28,16 +30,40 @@ use yii\web\NotFoundHttpException;
  */
 class NavItemController extends \luya\admin\base\RestController
 {
-    /**
-     * @inheritdoc
-     */
-    public function behaviors()
-    {
-        $behaviors = parent::behaviors();
+    use PagePermissionTrait {
+        beforeAction as private checkPermissions;
+    }
 
-        $behaviors['responseCache'] = [
+    /**
+     * {@inheritDoc}
+     */
+    protected function requiredRoute($actionId)
+    {
+        return match ($actionId) {
+            // used by the admin dashboard and by link fields of other modules, they only return titles
+            'last-updates', 'get-nav-item-path', 'get-nav-container-name' => null,
+            'delete' => Module::ROUTE_PAGE_DELETE,
+            default => Module::ROUTE_PAGE_UDPATE,
+        };
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function beforeAction($action)
+    {
+        if (!$this->checkPermissions($action)) {
+            return false;
+        }
+
+        if ($action->id !== 'nav-lang-item') {
+            return true;
+        }
+
+        // Not attached as a behavior, those run before the permissions are checked: everybody would get the cached
+        // response and the error of a refused request would be cached for everybody.
+        return Yii::createObject([
             'class' => ResponseCache::class,
-            'only' => ['nav-lang-item'],
             'variations' => [
                 Yii::$app->request->get('navId', 0),
                 Yii::$app->request->get('langId', 0),
@@ -47,9 +73,7 @@ class NavItemController extends \luya\admin\base\RestController
                 'sql' => 'SELECT timestamp_update FROM cms_nav_item WHERE lang_id=:lang_id AND nav_id=:nav_id',
                 'params' => [':lang_id' => Yii::$app->request->get('langId', 0), ':nav_id' => Yii::$app->request->get('navId', 0)]
             ],
-        ];
-
-        return $behaviors;
+        ])->beforeAction($action);
     }
 
     /**
@@ -88,6 +112,8 @@ class NavItemController extends \luya\admin\base\RestController
         if (!$model) {
             throw new NotFoundHttpException("Unable to find the given nav item model for id {$navItemId}.");
         }
+
+        $this->checkPageAccess($model->nav);
 
         return $model->delete();
     }
@@ -137,7 +163,10 @@ class NavItemController extends \luya\admin\base\RestController
      */
     public function actionUpdateItemTypeData($navItemId)
     {
-        return NavItem::findOne($navItemId)->updateType(Yii::$app->request->post());
+        $model = NavItem::findOne($navItemId);
+        $this->checkPageAccess($model->nav);
+
+        return $model->updateType(Yii::$app->request->post());
     }
 
     /**
@@ -156,6 +185,7 @@ class NavItemController extends \luya\admin\base\RestController
         $model = NavItemPage::findOne(['id' => $pageItemId]);
 
         if ($model) {
+            $this->checkPageAccess($model->forceNavItem->nav);
             $model->forceNavItem->updateTimestamp();
             $model->layout_id = $layoutId;
             $model->version_alias = $alias;
@@ -182,6 +212,7 @@ class NavItemController extends \luya\admin\base\RestController
         $page = NavItemPage::findOne((int) $pageId);
 
         if ($page) {
+            $this->checkPageAccess($page->forceNavItem->nav);
             $page->forceNavItem->updateTimestamp();
             return $page->delete();
         }
@@ -214,6 +245,8 @@ class NavItemController extends \luya\admin\base\RestController
         if (!$navItemModel) {
             throw new Exception("Unable to find nav item model");
         }
+
+        $this->checkPageAccess($navItemModel->nav);
 
         if (!empty($fromPageId)) {
             $fromPageModel = NavItemPage::findOne($fromPageId);
@@ -258,8 +291,12 @@ class NavItemController extends \luya\admin\base\RestController
         if (!$model) {
             throw new Exception('Unable to find nav item id '.$navItemId . ' in order to update data.');
         }
+
+        $this->checkPageAccess($model->nav);
         $model->setParentFromModel();
         $model->attributes = Yii::$app->request->post();
+        // the nav_id could have been changed to another page
+        $this->checkPageAccess(Nav::findOne($model->nav_id));
         $model->timestamp_update = time();
         if ($model->validate()) {
             if ($model->save()) {
@@ -295,6 +332,8 @@ class NavItemController extends \luya\admin\base\RestController
         if (!$model) {
             throw new Exception('Unable to find the requested nav item object.');
         }
+
+        $this->checkPageAccess($model->nav);
 
         $model->setParentFromModel();
         $model->title = Yii::$app->request->post('title', false);
@@ -439,6 +478,8 @@ class NavItemController extends \luya\admin\base\RestController
      */
     public function actionMoveToContainer($moveItemId, $droppedOnCatId)
     {
+        $this->checkPageAccess(Nav::findOne($moveItemId));
+
         return ['success' => Nav::moveToContainer($moveItemId, $droppedOnCatId)];
     }
 
@@ -451,6 +492,8 @@ class NavItemController extends \luya\admin\base\RestController
      */
     public function actionMoveBefore($moveItemId, $droppedBeforeItemId)
     {
+        $this->checkPageAccess(Nav::findOne($moveItemId));
+        $this->checkPageAccess(Nav::findOne($droppedBeforeItemId));
         $result = Nav::moveToBefore($moveItemId, $droppedBeforeItemId);
 
         if ($result !== true) {
@@ -470,6 +513,8 @@ class NavItemController extends \luya\admin\base\RestController
      */
     public function actionMoveAfter($moveItemId, $droppedAfterItemId)
     {
+        $this->checkPageAccess(Nav::findOne($moveItemId));
+        $this->checkPageAccess(Nav::findOne($droppedAfterItemId));
         $result = Nav::moveToAfter($moveItemId, $droppedAfterItemId);
 
         if ($result !== true) {
@@ -489,6 +534,8 @@ class NavItemController extends \luya\admin\base\RestController
      */
     public function actionMoveToChild($moveItemId, $droppedOnItemId)
     {
+        $this->checkPageAccess(Nav::findOne($moveItemId));
+        $this->checkPageAccess(Nav::findOne($droppedOnItemId));
         $result = Nav::moveToChild($moveItemId, $droppedOnItemId);
 
         if ($result !== true) {
@@ -508,8 +555,11 @@ class NavItemController extends \luya\admin\base\RestController
      */
     public function actionToggleBlockHidden($blockId, $hiddenState)
     {
+        $this->checkBlockAccess(Auth::CAN_UPDATE);
+
         $block = NavItemPageBlockItem::findOne($blockId);
         if ($block) {
+            $this->checkPageAccess($block->navItemPage?->forceNavItem?->nav);
             $block->is_hidden = $hiddenState;
             return $block->update(false);
         }
