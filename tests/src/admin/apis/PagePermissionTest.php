@@ -388,6 +388,9 @@ class PagePermissionTest extends WebModelTestCase
         return $contents;
     }
 
+    /**
+     * @runInSeparateProcess
+     */
     public function testTemplateDestination()
     {
         foreach ([false, true] as $canOpenTemplates) {
