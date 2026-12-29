@@ -204,12 +204,14 @@ class DefaultControllerTest extends WebApplicationTestCase
         $controller->renderToolbar($event);
         $toolbarHtml = ob_get_clean();
 
-        $internalErrors = libxml_use_internal_errors(true);
-
         $doc = new \DOMDocument();
-        $loaded = $doc->loadHTML($toolbarHtml);
-
-        libxml_use_internal_errors($internalErrors);
+        $internalErrors = libxml_use_internal_errors(true);
+        try {
+            $loaded = $doc->loadHTML($toolbarHtml);
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($internalErrors);
+        }
 
         $this->assertTrue($loaded);
 

@@ -11,7 +11,14 @@ class BlockControllerTest extends CmsConsoleTestCase
     private function getHtml($content)
     {
         $dom = new \DOMDocument();
-        $dom->loadHTML($content);
+        $internalErrors = libxml_use_internal_errors(true);
+        try {
+            $this->assertTrue($dom->loadHTML($content));
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($internalErrors);
+        }
+
         $dom->preserveWhiteSpace = false;
         return $dom->saveHTML();
     }
