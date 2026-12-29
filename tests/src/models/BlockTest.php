@@ -3,7 +3,6 @@
 namespace tests\web\cmsadmin\models;
 
 use cmstests\CmsNgRestTestCase;
-use luya\cms\models\Block;
 use luya\testsuite\fixtures\ActiveRecordFixture;
 
 class BlockTest extends CmsNgRestTestCase

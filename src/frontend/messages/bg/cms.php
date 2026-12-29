@@ -1,4 +1,5 @@
 <?php
+
 /*
 Language: Bulgarian
 Translate by Vl. Vladimirov
