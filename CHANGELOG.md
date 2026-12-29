@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](https://semver.org/).
 In order to read more about upgrading and BC breaks have a look at the [UPGRADE Document](UPGRADE.md).
 
+## 5.1.3 (in progress)
+
+> **This release contains security fixes. Check the [UPGRADE document](UPGRADE.md) before deployment. Update `luyadev/luya-module-admin` to 5.0.8 (or 6.0.3) or later together with this version.**
+
++ Security fix for missing permission checks. The apis of the page editor now require the same permissions as the user interface: create, update and delete pages, edit drafts, the permissions of the page blocks and page versions, the page permissions of the groups, the users and groups of a website, the page permission overview and the configuration.
++ The visibility of pages and blocks can be scheduled with the new permission checks of the admin scheduler.
++ The actions to copy a page are hidden without the permission to create pages, a block can not be opened without the permission to update blocks.
++ Security fix for the names of pages, blocks, languages and versions in the activity log, the block usage window and the mirror language block. They are shown as text.
+
 ## 5.1.2 (6. September 2024)
 
 + [#420](https://github.com/luyadev/luya-module-cms/pull/420) The block helper method for images won't try to resize (apply filter) for an image which does not have any width/height values, which indicates this is for example a svg image.

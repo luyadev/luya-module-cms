@@ -2,6 +2,24 @@
 
 This document will help you upgrading from a LUYA admin module version into another. For more detailed informations about the breaking changes **click the issue detail link**, there you can examples of how to change your code.
 
+## 5.1.3
+
+Update the CMS module and the admin module (5.0.8 or later on 5.x, 6.0.3 or later on 6.x) in the same step:
+
+```sh
+composer update luyadev/luya-module-admin luyadev/luya-module-cms
+```
+
+There are no migrations and no new permissions. The permissions which hide a button in the user interface are now checked by the apis as well. The admin signs a user out when a request is refused, so check the groups of your editors before you update:
+
++ An editor needs *Page Edit* and, for the content, *Page Content Blocks* with add, edit and delete. *Create new page*, *Delete Page* and *Templates Edit* are only needed for these tasks. Copying a page needs *Page Edit* and *Create new page*.
++ The homepage, visibility, properties, tags, versions, translations and the position of a page belong to *Page Edit*.
++ A group which is limited to certain pages can not change other pages anymore, also not if a page is opened with a link, for example from the dashboard. The same applies to websites which are restricted to certain users or groups.
++ Changing the configuration needs *CMS Configurations*, the page permission overview needs its own permission.
++ API users (tokens) still have no access to these apis by default. With `apiUserAllowActionsWithoutPermissions` they now need the page permissions as well.
+
+If your own blocks use `admin()`, do not add stored values to the returned template. Use the variables of the template instead, for example `{{ vars.title }}` or `{{ extras.title }}`.
+
 ## 5.0 to 5.1
 
 **Upgrade Notice: Changes to `Block->getEnvOption('pageObject')` Behavior**
