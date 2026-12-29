@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](https://semver.org/).
 In order to read more about upgrading and BC breaks have a look at the [UPGRADE Document](UPGRADE.md).
 
-## 5.1.3 (in progress)
+## 5.1.3 (30. December 2026)
 
 > **This release contains security fixes. Check the [UPGRADE document](UPGRADE.md) before deployment. Update `luyadev/luya-module-admin` to 5.0.8 (or 6.0.3) or later together with this version.**
 
