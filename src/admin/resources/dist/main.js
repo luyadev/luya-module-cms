@@ -951,7 +951,7 @@ function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterat
       });
     };
 
-    $scope.createDeepPageCopyAsTemplate = function () {
+    $scope.createDeepPageCopyAsTemplate = function (canOpenTemplates) {
       $http.post('admin/api-cms-nav/deep-page-copy-as-template', {
         navId: $scope.id
       }).then(function (response) {
@@ -959,7 +959,9 @@ function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterat
         AdminToastService.success(i18n['js_page_create_copy_as_template_success']);
         $scope.showActions = 1;
         $scope.togglePageSettingsOverlay();
-        $state.go('custom.cmsdraft');
+        if (canOpenTemplates) {
+          $state.go('custom.cmsdraft');
+        }
       }, function (response) {
         AdminToastService.errorArray(response.data);
       });

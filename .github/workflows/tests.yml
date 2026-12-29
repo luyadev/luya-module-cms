@@ -118,6 +118,10 @@ jobs:
           # the runner image has no mysql, import through the mysql service container
           docker exec -i ${{ job.services.mysql.id }} mysql -uroot -proot myapp_test < tests/data/sql/latest/5.0.0.sql
 
+      - name: Page copy navigation
+        run: node tests/page-copy.js
+        if: matrix.php == '8.3'
+
       ## run unit tests
       - name: PHP Unit tests for PHP 8.1, 8.2, 8.3
         run: vendor/bin/phpunit --verbose --configuration actions.phpunit.xml

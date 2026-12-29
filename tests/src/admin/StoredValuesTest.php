@@ -91,7 +91,7 @@ class StoredValuesTest extends WebModelTestCase
 
                 $html = (new PageController('page', $this->app->getModule('cmsadmin')))->actionUpdate();
 
-                foreach (['togglePageSettingsOverlay(4)', 'togglePageSettingsOverlay(8)', 'createDeepPageCopy()', 'createDeepPageCopyAsTemplate()', 'toggleEdit()'] as $call) {
+                foreach (['togglePageSettingsOverlay(4)', 'togglePageSettingsOverlay(8)', 'createDeepPageCopy()', 'createDeepPageCopyAsTemplate(false)', 'toggleEdit()'] as $call) {
                     $this->assertSame($allowed, str_contains($html, $call), $call);
                 }
             });

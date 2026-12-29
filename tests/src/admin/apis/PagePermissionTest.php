@@ -11,6 +11,7 @@ use luya\cms\admin\apis\NavItemBlockController;
 use luya\cms\admin\apis\NavItemController;
 use luya\cms\admin\apis\NavItemPageBlockItemController;
 use luya\cms\admin\apis\NavItemPageController;
+use luya\cms\admin\controllers\PageController;
 use luya\cms\admin\helpers\MenuHelper;
 use luya\cms\admin\Module;
 use luya\cms\models\Nav;
@@ -385,6 +386,22 @@ class PagePermissionTest extends WebModelTestCase
             $contents[$table] = $this->app->db->createCommand("SELECT * FROM {$table}")->queryAll();
         }
         return $contents;
+    }
+
+    public function testTemplateDestination()
+    {
+        foreach ([false, true] as $canOpenTemplates) {
+            $routes = [Module::ROUTE_PAGE_UDPATE, Module::ROUTE_PAGE_CREATE];
+            if ($canOpenTemplates) {
+                $routes[] = Module::ROUTE_PAGE_DRAFTS;
+            }
+            $this->runScope($routes, [], function ($scope) use ($canOpenTemplates) {
+                $scope->loginUser();
+                $html = (new PageController('page', $this->app->getModule('cmsadmin')))->actionUpdate();
+                $this->assertStringContainsString('createDeepPageCopy()', $html);
+                $this->assertStringContainsString('createDeepPageCopyAsTemplate(' . json_encode($canOpenTemplates) . ')', $html);
+            });
+        }
     }
 
     public function testDrafts()
