@@ -4,15 +4,19 @@ This document will help you upgrading from a LUYA admin module version into anot
 
 ## 5.1.3
 
-Update the CMS module and the admin module (5.0.8 or later on 5.x, 6.0.3 or later on 6.x) in the same step:
+Update the CMS and admin modules together.
+
+If you are upgrading from before admin 5.0.7 or 6.0.2, first follow the [login and cookie instructions for 5.x](https://github.com/luyadev/luya-module-admin/blob/5.0.8/UPGRADE.md#507) or [for 6.x](https://github.com/luyadev/luya-module-admin/blob/6.0.3/UPGRADE.md#602). Use your existing lock file. Update core to 2.3.4 or later and update Yii in the same step. Omit `luyadev/luya-module-cms` on sites without CMS.
 
 ```sh
-composer update luyadev/luya-module-admin luyadev/luya-module-cms
+composer update luyadev/luya-module-admin luyadev/luya-module-cms luyadev/luya-core:^2.3.4 yiisoft/yii2
 ```
+
+Verify the resolved versions in `composer.lock` before deployment. You need admin 5.0.8 or later on 5.x or 6.0.3 or later on 6.x, CMS 5.1.3 or later if installed, core 2.3.4 or later and the updated Yii package.
 
 There are no migrations and no new permissions. The permissions which hide a button in the user interface are now checked by the apis as well. The admin signs a user out when a request is refused, so check the groups of your editors before you update:
 
-+ An editor needs *Page Edit* and, for the content, *Page Content Blocks* with add, edit and delete. *Create new page*, *Delete Page* and *Templates Edit* are only needed for these tasks. Copying a page needs *Page Edit* and *Create new page*.
++ An editor needs *Page Edit* and, for the content, *Page Content Blocks* with add, edit and delete. *Create new page*, *Delete Page* and *Templates Edit* are only needed for these tasks. Copying a page, including copying it as a template, needs *Page Edit* and *Create new page*. After saving a template, editors without *Templates Edit* stay on the current page and see the confirmation.
 + The homepage, visibility, properties, tags, versions, translations and the position of a page belong to *Page Edit*.
 + A group which is limited to certain pages can not change other pages anymore, also not if a page is opened with a link, for example from the dashboard. The same applies to websites which are restricted to certain users or groups.
 + Changing the configuration needs *CMS Configurations*, the page permission overview needs its own permission.

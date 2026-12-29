@@ -9,7 +9,7 @@ In order to read more about upgrading and BC breaks have a look at the [UPGRADE 
 
 + Security fix for missing permission checks. The apis of the page editor now require the same permissions as the user interface: create, update and delete pages, edit drafts, the permissions of the page blocks and page versions, the page permissions of the groups, the users and groups of a website, the page permission overview and the configuration.
 + The visibility of pages and blocks can be scheduled with the new permission checks of the admin scheduler.
-+ The actions to copy a page are hidden without the permission to create pages, a block can not be opened without the permission to update blocks.
++ The actions to copy a page are hidden without the permission to create pages, a block can not be opened without the permission to update blocks. After copying a page as a template, only editors with Templates Edit are taken to the templates screen.
 + Security fix for the names of pages, blocks, languages and versions in the activity log, the block usage window and the mirror language block. They are shown as text.
 
 ## 5.1.2 (6. September 2024)
