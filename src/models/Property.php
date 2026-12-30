@@ -2,14 +2,22 @@
 
 namespace luya\cms\models;
 
+use luya\admin\base\Property as BaseProperty;
 use luya\admin\models\Property as AdminProperty;
+use yii\db\ActiveQuery;
 
 /**
  * CMS PROPERTY
  *
  * Each CMS property is attached to an ADMIN PROPERTY with the current navigation (nav_id) context.
  *
- * @property \luya\admin\base\Property $object
+ * @property integer $id
+ * @property integer $nav_id
+ * @property integer $admin_prop_id
+ * @property string $value
+ *
+ * @property-read AdminProperty $adminProperty
+ * @property-read BaseProperty $object
  *
  * @author Basil Suter <basil@nadar.io>
  * @since 1.0.0
@@ -37,7 +45,7 @@ final class Property extends \yii\db\ActiveRecord
     /**
      * Property Active Query.
      *
-     * @return \luya\admin\models\Property
+     * @return ActiveQuery<AdminProperty>
      */
     public function getAdminProperty()
     {
@@ -49,7 +57,7 @@ final class Property extends \yii\db\ActiveRecord
     /**
      * Create the Property object with the given value.
      *
-     * @return \luya\admin\base\Property
+     * @return BaseProperty
      */
     public function getObject()
     {

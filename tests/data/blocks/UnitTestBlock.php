@@ -16,13 +16,16 @@ abstract class UnitTestBlock extends InternalBaseBlock
 
     public function renderAdmin()
     {
+        return '';
     }
 
     public function renderAdminPreview()
     {
+        return false;
     }
 
     public function renderFrontend()
     {
+        return '';
     }
 }

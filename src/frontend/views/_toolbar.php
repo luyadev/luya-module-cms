@@ -1,11 +1,19 @@
 <?php
 use luya\cms\frontend\Module;
+use luya\cms\Menu;
 use luya\helpers\Inflector;
 use luya\helpers\Url;
+use luya\theme\Theme;
+use luya\web\Composition;
 use yii\helpers\VarDumper;
 
 /**
- * @var \luya\theme\Theme $theme
+ * @var array $keywords
+ * @var int $seoAlertCount
+ * @var Menu $menu
+ * @var Composition $composition
+ * @var array $properties
+ * @var Theme|null $theme
  */
 ?>
 <div id="luya-cms-toolbar-wrapper">

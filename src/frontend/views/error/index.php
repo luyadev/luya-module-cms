@@ -1,6 +1,9 @@
 <?php
 use luya\helpers\Html;
 
+/**
+ * @var \Throwable|null $exception
+ */
 ?>
 <html>
 <head>

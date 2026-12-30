@@ -26,12 +26,14 @@ use yii\helpers\ArrayHelper;
  * @property integer $nav_container_id
  * @property integer $parent_nav_id
  * @property integer $sort_index
- * @property integer $is_deleted
- * @property integer $is_hidden
- * @property integer $is_offline
- * @property integer $is_home
- * @property integer $is_draft
+ * @property integer|boolean $is_deleted
+ * @property integer|boolean $is_hidden
+ * @property integer|boolean $is_offline
+ * @property integer|boolean $is_home
+ * @property integer|boolean $is_draft
  * @property string $layout_file
+ * @property integer|null $publish_from
+ * @property integer|null $publish_till
  *
  * @property NavContainer $navContainer Returns the nav container model
  * @property NavItem[] $navItems
@@ -604,7 +606,7 @@ class Nav extends ActiveRecord
      */
     public function createPageFromDraft($parentNavId, $navContainerId, $langId, $title, $alias, $description, $fromDraftNavId, $isDraft = false): bool|array
     {
-        if (!$isDraft && empty($isDraft) && !is_numeric($isDraft)) {
+        if (!$isDraft && !is_numeric($isDraft)) {
             $isDraft = 0;
         }
 
@@ -715,7 +717,7 @@ class Nav extends ActiveRecord
         $navItem->parent_nav_id = $parentNavId;
         $navItemPage = new NavItemPage();
 
-        if (!$isDraft && empty($isDraft) && !is_numeric($isDraft)) {
+        if (!$isDraft && !is_numeric($isDraft)) {
             $isDraft = 0;
         }
 

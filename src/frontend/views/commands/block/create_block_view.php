@@ -1,4 +1,10 @@
 <?php
+/**
+ * @var string $blockClassName
+ * @var array $phpdoc
+ * @var string $luyaText
+ */
+
 echo "<?php\n";
 ?>
 /**

@@ -31,6 +31,11 @@ use yii\helpers\Json;
  * @property integer $timestamp_update
  * @property integer $sort_index
  * @property integer $is_hidden
+ * @property string|null $variation
+ *
+ * @property-read Block|null $block
+ * @property-read NavItemPage|null $navItemPage
+ * @property-read string|null $droppedPageTitle
  *
  * @author Basil Suter <basil@nadar.io>
  * @since 1.0.0
@@ -280,8 +285,9 @@ class NavItemPageBlockItem extends ActiveRecord
     }
 
     /**
+     * Delete all blocks which are placed inside the given block.
      *
-     * @param unknown $blockId
+     * @param integer $blockId
      */
     private function deleteAllSubBlocks($blockId)
     {
@@ -325,6 +331,11 @@ class NavItemPageBlockItem extends ActiveRecord
         }
     }
 
+    /**
+     * Get the title of the page where the block is placed.
+     *
+     * @return string|null
+     */
     public function getDroppedPageTitle()
     {
         // if state makes sure this does not happend when the nav item page is getting deleted and triggers the child delete process.

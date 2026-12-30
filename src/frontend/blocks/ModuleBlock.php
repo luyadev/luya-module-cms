@@ -2,6 +2,7 @@
 
 namespace luya\cms\frontend\blocks;
 
+use luya\base\Module as BaseModule;
 use luya\base\ModuleReflection;
 use luya\cms\base\PhpBlock;
 use luya\cms\frontend\blockgroups\DevelopmentGroup;
@@ -140,7 +141,7 @@ final class ModuleBlock extends PhpBlock
             return;
         }
 
-        // get module
+        /** @var BaseModule $module */
         $module = Yii::$app->getModule($moduleName);
         $module->context = 'cms';
 

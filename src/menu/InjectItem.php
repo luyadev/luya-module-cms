@@ -72,16 +72,16 @@ use yii\helpers\Inflector;
  *
  * Be aware that the parent item must be available for current language.
  *
- * @property $childOf integer The child of id in order read data from this parent item.
- * @property $item \luya\cms\menu\Item The resolved Item.
- * @property $navId integer|string The navId for this inject item.
- * @property $id integer|string The id (navItemId) for this inject item.
- * @property $link string The link to the detail view.
- * @property $alias The alias path.
- * @property $title The navigation menu title.
- * @property $lang The language container name.
- * @property $description Alternative page descriptions.
- * @property $parentNavId Parent page definition
+ * @property integer $childOf The child of id in order read data from this parent item.
+ * @property Item $item The resolved Item.
+ * @property integer|string $navId The navId for this inject item.
+ * @property integer|string $id The id (navItemId) for this inject item.
+ * @property string $link The link to the detail view.
+ * @property string $alias The alias path.
+ * @property string $title The navigation menu title.
+ * @property string $lang The language container name.
+ * @property string|null $description Alternative page descriptions.
+ * @property integer $parentNavId Parent page definition
  *
  * @author Basil Suter <basil@nadar.io>
  * @since 1.0.0
@@ -279,7 +279,7 @@ class InjectItem extends BaseObject implements InjectItemInterface
     /**
      * Getter method for the menu page description.
      *
-     * @return string The menu item description.
+     * @return string|null The menu item description.
      */
     public function getDescription()
     {
@@ -415,7 +415,7 @@ class InjectItem extends BaseObject implements InjectItemInterface
     /**
      * Setter method for the id (unique id).
      *
-     * @param integer $id
+     * @param integer|string $id
      */
     public function setId($id)
     {
@@ -439,7 +439,7 @@ class InjectItem extends BaseObject implements InjectItemInterface
     /**
      * Setter method for the navId.
      *
-     * @param unknown $navId
+     * @param integer|string $navId
      */
     public function setNavId($navId)
     {
@@ -449,7 +449,7 @@ class InjectItem extends BaseObject implements InjectItemInterface
     /**
      * Getter method for the navId.
      *
-     * @return string|unknown
+     * @return integer|string
      */
     public function getNavId()
     {

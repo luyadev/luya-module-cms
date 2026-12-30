@@ -1,3 +1,8 @@
+<?php
+/**
+ * @var array $placeholders
+ */
+?>
 <div class="row">
     <div class="col-md-6">
         <?= $placeholders['left']; ?>

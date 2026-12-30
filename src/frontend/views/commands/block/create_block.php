@@ -1,5 +1,17 @@
 <?php
 
+/**
+ * @var string $namespace
+ * @var string $className
+ * @var string $name
+ * @var bool $isContainer
+ * @var bool $cacheEnabled
+ * @var array $config
+ * @var array $phpdoc
+ * @var array $extras
+ * @var string $luyaText
+ */
+
 echo "<?php\n";
 ?>
 
