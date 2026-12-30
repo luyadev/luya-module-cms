@@ -61,9 +61,7 @@ final class Property extends \yii\db\ActiveRecord
      */
     public function getObject()
     {
-        if ($this->_object === null) {
-            $this->_object = $this->adminProperty->createObject($this->value);
-        }
+        $this->_object ??= $this->adminProperty->createObject($this->value);
 
         return $this->_object;
     }

@@ -96,10 +96,6 @@ class Layout extends NgRestModel
             return $json;
         }
 
-        if (isset($json[$node])) {
-            return $json[$node];
-        }
-
-        return [];
+        return $json[$node] ?? [];
     }
 }

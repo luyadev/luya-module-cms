@@ -240,9 +240,7 @@ class Menu extends Component implements \ArrayAccess, QueryOperatorFieldInterfac
      */
     public function getComposition()
     {
-        if ($this->_composition === null) {
-            $this->_composition = Yii::$app->get('composition');
-        }
+        $this->_composition ??= Yii::$app->get('composition');
 
         return $this->_composition;
     }
@@ -340,9 +338,7 @@ class Menu extends Component implements \ArrayAccess, QueryOperatorFieldInterfac
      */
     public function getLanguages()
     {
-        if ($this->_languages === null) {
-            $this->_languages = (new DbQuery())->select(['short_code', 'id'])->indexBy('short_code')->from('admin_lang')->all();
-        }
+        $this->_languages ??= (new DbQuery())->select(['short_code', 'id'])->indexBy('short_code')->from('admin_lang')->all();
 
         return $this->_languages;
     }
@@ -354,9 +350,7 @@ class Menu extends Component implements \ArrayAccess, QueryOperatorFieldInterfac
      */
     public function getRedirectMap()
     {
-        if ($this->_redirectMap === null) {
-            $this->_redirectMap = (new DbQuery())->select(['id', 'type', 'value', 'target', 'anchor'])->from('cms_nav_item_redirect')->indexBy('id')->all();
-        }
+        $this->_redirectMap ??= (new DbQuery())->select(['id', 'type', 'value', 'target', 'anchor'])->from('cms_nav_item_redirect')->indexBy('id')->all();
 
         return $this->_redirectMap;
     }
@@ -372,9 +366,7 @@ class Menu extends Component implements \ArrayAccess, QueryOperatorFieldInterfac
      */
     public function getCurrentAppendix()
     {
-        if ($this->_current === null) {
-            $this->_current = $this->resolveCurrent();
-        }
+        $this->_current ??= $this->resolveCurrent();
 
         return $this->_currentAppendix;
     }
@@ -425,9 +417,7 @@ class Menu extends Component implements \ArrayAccess, QueryOperatorFieldInterfac
         // foreach counter
         $i = 1;
 
-        if ($baseItem === null) {
-            $baseItem = $this->getCurrent();
-        }
+        $baseItem ??= $this->getCurrent();
 
         // foreach
         foreach ($baseItem->with('hidden')->getTeardown() as $item) {
@@ -588,9 +578,7 @@ class Menu extends Component implements \ArrayAccess, QueryOperatorFieldInterfac
      */
     public function getModulesMap()
     {
-        if ($this->_modulesMap === null) {
-            $this->_modulesMap = NavItemModule::find()->select(['module_name', 'id'])->indexBy('id')->asArray()->all();
-        }
+        $this->_modulesMap ??= NavItemModule::find()->select(['module_name', 'id'])->indexBy('id')->asArray()->all();
 
         return $this->_modulesMap;
     }

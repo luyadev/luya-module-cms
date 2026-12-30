@@ -186,9 +186,7 @@ class MenuHelper
      */
     private static function getCmsPermissionData()
     {
-        if (self::$_cmsPermissionData === null) {
-            self::$_cmsPermissionData = ArrayHelper::index((new Query())->select("*")->from("cms_nav_permission")->all(), null, 'group_id');
-        }
+        self::$_cmsPermissionData ??= ArrayHelper::index((new Query())->select("*")->from("cms_nav_permission")->all(), null, 'group_id');
 
         return self::$_cmsPermissionData;
     }
@@ -227,9 +225,7 @@ class MenuHelper
      */
     private static function getNavGroupPermissions()
     {
-        if (self::$_navGroupPermissions === null) {
-            self::$_navGroupPermissions = ArrayHelper::index((new Query())->select(['group_id', 'nav_id'])->from("cms_nav_permission")->all(), null, 'group_id');
-        }
+        self::$_navGroupPermissions ??= ArrayHelper::index((new Query())->select(['group_id', 'nav_id'])->from("cms_nav_permission")->all(), null, 'group_id');
 
         return self::$_navGroupPermissions;
     }
@@ -270,14 +266,12 @@ class MenuHelper
      */
     public static function getContainers()
     {
-        if (self::$containers === null) {
-            self::$containers = (new Query())->select(['cms_nav_container.id', 'name' => 'cms_nav_container.name', 'website_name' => 'cms_website.name', 'alias', 'website_id'])
-                ->from('cms_nav_container')
-                ->innerJoin('cms_website', 'website_id = cms_website.id')
-                ->where(['cms_nav_container.is_deleted' => false])
-                ->orderBy(['cms_website.name' => 'ASC', 'cms_nav_container.name' => 'ASC'])
-                ->all();
-        }
+        self::$containers ??= (new Query())->select(['cms_nav_container.id', 'name' => 'cms_nav_container.name', 'website_name' => 'cms_website.name', 'alias', 'website_id'])
+            ->from('cms_nav_container')
+            ->innerJoin('cms_website', 'website_id = cms_website.id')
+            ->where(['cms_nav_container.is_deleted' => false])
+            ->orderBy(['cms_website.name' => 'ASC', 'cms_nav_container.name' => 'ASC'])
+            ->all();
 
         return self::$containers;
     }
@@ -361,15 +355,13 @@ class MenuHelper
      */
     public static function getDrafts()
     {
-        if (self::$drafts === null) {
-            self::$drafts = (new Query())
-            ->select(['cms_nav.id', 'nav_container_id', 'parent_nav_id', 'is_hidden', 'is_offline', 'is_draft', 'is_home', 'cms_nav_item.title'])
-            ->from('cms_nav')
-            ->leftJoin('cms_nav_item', 'cms_nav.id=cms_nav_item.nav_id')
-            ->orderBy('cms_nav.sort_index ASC')
-            ->where(['cms_nav_item.lang_id' => Yii::$app->adminLanguage->defaultLanguage['id'], 'cms_nav.is_deleted' => false, 'cms_nav.is_draft' => true])
-            ->all();
-        }
+        self::$drafts ??= (new Query())
+        ->select(['cms_nav.id', 'nav_container_id', 'parent_nav_id', 'is_hidden', 'is_offline', 'is_draft', 'is_home', 'cms_nav_item.title'])
+        ->from('cms_nav')
+        ->leftJoin('cms_nav_item', 'cms_nav.id=cms_nav_item.nav_id')
+        ->orderBy('cms_nav.sort_index ASC')
+        ->where(['cms_nav_item.lang_id' => Yii::$app->adminLanguage->defaultLanguage['id'], 'cms_nav.is_deleted' => false, 'cms_nav.is_draft' => true])
+        ->all();
 
         return self::$drafts;
     }

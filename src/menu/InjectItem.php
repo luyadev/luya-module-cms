@@ -317,9 +317,7 @@ class InjectItem extends BaseObject implements InjectItemInterface
      */
     public function getLang()
     {
-        if ($this->_lang === null) {
-            $this->_lang = $this->item->lang;
-        }
+        $this->_lang ??= $this->item->lang;
 
         return $this->_lang;
     }
@@ -427,9 +425,7 @@ class InjectItem extends BaseObject implements InjectItemInterface
      */
     public function getId(): string|int
     {
-        if ($this->_id === null) {
-            $this->_id = random_int(10000, 1_000_000);
-        }
+        $this->_id ??= random_int(10000, 1_000_000);
 
         return $this->_id;
     }
@@ -453,9 +449,7 @@ class InjectItem extends BaseObject implements InjectItemInterface
      */
     public function getNavId()
     {
-        if ($this->_navId === null) {
-            $this->_navId = random_int(10000, 1_000_000);
-        }
+        $this->_navId ??= random_int(10000, 1_000_000);
         return $this->_navId;
     }
 

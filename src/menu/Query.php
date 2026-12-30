@@ -66,9 +66,7 @@ class Query extends BaseObject implements QueryOperatorFieldInterface
      */
     public function getMenu()
     {
-        if ($this->_menu === null) {
-            $this->_menu = Yii::$app->get('menu');
-        }
+        $this->_menu ??= Yii::$app->get('menu');
 
         return $this->_menu;
     }
@@ -276,9 +274,7 @@ class Query extends BaseObject implements QueryOperatorFieldInterface
      */
     public function getLang()
     {
-        if ($this->_lang === null) {
-            $this->_lang = $this->menu->composition['langShortCode'];
-        }
+        $this->_lang ??= $this->menu->composition['langShortCode'];
 
         return $this->_lang;
     }
