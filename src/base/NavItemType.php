@@ -9,6 +9,7 @@ use yii\db\ActiveRecord;
 /**
  * Abstract class for all Item Types.
  *
+ * @property integer $id
  * @property Controller $controller The controller object.
  * @property array $options Optional settings for the nav item type.
  * @property NavItem $navItem

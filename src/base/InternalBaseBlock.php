@@ -597,7 +597,7 @@ abstract class InternalBaseBlock extends BaseObject implements BlockInterface, T
      */
     public function getViewFileName($extension)
     {
-        $className = $this::class;
+        $className = static::class;
 
         if (preg_match('/\\\\([\w]+)$/', $className, $matches)) {
             $className = $matches[1];

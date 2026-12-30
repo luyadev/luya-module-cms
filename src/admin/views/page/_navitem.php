@@ -2,7 +2,14 @@
 use luya\admin\Module as AdminModule;
 use luya\cms\admin\Module;
 use luya\helpers\Html;
+use luya\web\View;
 
+/**
+ * @var View $this
+ * @var bool $canBlockUpdate
+ * @var bool $canBlockDelete
+ * @var bool $canBlockCreate
+ */
 ?>
 <script type="text/ng-template" id="recursion.html">
 <div class="text-muted py-3" ng-show="placeholder.label">{{placeholder.label}}</div>

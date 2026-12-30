@@ -31,6 +31,7 @@ use yii\helpers\VarDumper;
  * @property text $data_json
  * @property string $table_name
  * @property integer $row_id
+ * @property-read string|integer|null $rowDescriber
  */
 class Log extends NgRestModel
 {
@@ -192,6 +193,8 @@ class Log extends NgRestModel
 
     /**
      * Find informations for a given row, for detailed informations about the data set.
+     *
+     * @return string|integer|null
      */
     public function getRowDescriber()
     {
@@ -328,7 +331,7 @@ class Log extends NgRestModel
     /**
      * Add log entry based on active record models.
      *
-     * @param integer $type
+     * @param self::LOG_TYPE_* $type
      * @return boolean
      * @since 2.1.1
      */

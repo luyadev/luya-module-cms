@@ -46,7 +46,7 @@ class PageTag extends BaseTag
      *
      * If the page does not have a corresponding activeLanguageItem, null is returned.
      *
-     * @param string $value The value of the Nav ID e.g 1 (hover the cms menu to see the ID).
+     * @param numeric-string $value The value of the Nav ID e.g 1 (hover the cms menu to see the ID).
      * @param string|null $sub If null this parameter will be ignored otherwise its the name of the placeholder inside this cmslayout.
      * @return string The content rendered with the cmslayout, or if $sub is provided and not null with its placeholder name.
      * @see \luya\tag\TagInterface::parse()

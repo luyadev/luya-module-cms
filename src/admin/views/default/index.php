@@ -1,7 +1,11 @@
 <?php
 use luya\admin\Module as AdminModule;
 use luya\cms\admin\Module;
+use luya\web\View;
 
+/**
+ * @var View $this
+ */
 ?>
 <?= $this->render('_angulardirectives'); ?>
 

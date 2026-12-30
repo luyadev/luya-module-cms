@@ -314,7 +314,7 @@ class NavTree extends Widget
             $options[$key] = preg_replace_callback('/{{([^}]*)}}/', function ($match) use ($item) {
                 if ($item && $item->hasProperty($match[1])) {
                     $f = $match[1];
-                    return $item->$f;
+                    return $item->{$f};
                 }
 
                 return $match[1];

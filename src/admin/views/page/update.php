@@ -3,7 +3,14 @@
 use luya\admin\Module as AdminModule;
 use luya\cms\admin\Module;
 use luya\cms\helpers\Url;
+use luya\web\View;
 
+/**
+ * @var View $this
+ * @var bool $canBlockUpdate
+ * @var bool $canBlockDelete
+ * @var bool $canBlockCreate
+ */
 ?>
 <div class="cmsadmin" ng-controller="NavController" ng-show="!isDeleted" ng-class="{'cmsadmin-blockholder-collapsed' : !isBlockholderSmall}">
 	<?= $this->render('_settings'); ?>

@@ -1,7 +1,55 @@
+includes:
+  - vendor/mspirkov/yii2-phpstan/extension.neon
+
 parameters:
-  level: 0
+  level: 1
   paths:
     - src
+    - tests
   bootstrapFiles:
-    - vendor/yiisoft/yii2/Yii.php
+    - tools/phpstan/bootstrap.php
   tmpDir: .tmp
+  mspirkovYii2:
+    enableAllRules: false
+    enableValidationRules: true
+    aliases:
+      '@luya': vendor/luyadev/luya-core
+      '@admin': vendor/luyadev/luya-module-admin/src
+      '@cmsadmin': src/admin
+      '@cms': src/frontend
+      '@cmstests': tests
+    applicationConfigs:
+      -
+        paths:
+          - tests
+        files:
+          - tests/data/configs/cms.php
+    yiiAppTypes:
+      -
+        paths:
+          - src
+        type: luya\web\Application|luya\console\Application
+        nullable: false
+      -
+        paths:
+          - src/admin/apis
+          - src/admin/assets
+          - src/admin/aws
+          - src/admin/controllers
+          - src/admin/views
+          - src/frontend/controllers
+          - src/frontend/views
+        type: luya\web\Application
+        nullable: false
+      -
+        paths:
+          - src/admin/importers
+          - src/frontend/commands
+        type: luya\console\Application
+        nullable: false
+  ignoreErrors:
+    # TODO: fix the @return annotation of TaggableTrait::getTags() in luya-module-admin, it returns an ActiveQuery and not a Tag
+    -
+      identifier: mspirkovYii2.baseObjectInstantiationValidation
+      message: '#^Object option "query" for yii\\data\\ActiveDataProvider must be yii\\db\\QueryInterface\|null, luya\\admin\\models\\Tag given\.$#'
+      path: src/admin/apis/NavController.php

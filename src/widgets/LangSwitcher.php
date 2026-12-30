@@ -100,7 +100,7 @@ class LangSwitcher extends \luya\base\Widget
     public $linkOptions = ['class' => 'lang-link-item'];
 
     /**
-     * @var string Options to pass to the link element (a tag). Can also be a callable in order to specific output.
+     * @var string|callable Options to pass to the link element (a tag). Can also be a callable in order to specific output.
      *
      * - id:
      * - name: The fullname, e.g. English

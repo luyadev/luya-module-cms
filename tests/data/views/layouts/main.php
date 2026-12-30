@@ -1,10 +1,11 @@
 <?php
-/* @var $this luya\web\View */
-/* @var $content string */
 
-if (!isset($this)) {
-    exit;
-}
+use luya\web\View;
+
+/**
+ * @var View $this
+ * @var string $content
+ */
 
 $this->beginPage();
 ?>

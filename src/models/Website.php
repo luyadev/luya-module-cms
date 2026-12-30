@@ -16,6 +16,7 @@ use yii\helpers\ArrayHelper;
 /**
  * Represents the Website-Containers.
  *
+ * @property int $id
  * @property string $name
  * @property string $host
  * @property int $theme_id

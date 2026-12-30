@@ -29,9 +29,7 @@ class Website extends Component
      */
     public function getCurrent(): array|bool
     {
-        if ($this->_current === null) {
-            $this->_current = $this->findOneByHostName(Yii::$app->request->hostName);
-        }
+        $this->_current ??= $this->findOneByHostName(Yii::$app->request->hostName);
 
         return $this->_current;
     }
@@ -107,9 +105,7 @@ class Website extends Component
             if ($website['default_lang']) {
                 $hostInfoMapping[$website['host']] = [Composition::VAR_LANG_SHORT_CODE => $website['default_lang']];
                 foreach ($website['aliases'] as $alias) {
-                    if (!isset($hostInfoMapping[$alias])) {
-                        $hostInfoMapping[$alias] = [Composition::VAR_LANG_SHORT_CODE => $website['default_lang']];
-                    }
+                    $hostInfoMapping[$alias] ??= [Composition::VAR_LANG_SHORT_CODE => $website['default_lang']];
                 }
             }
         }

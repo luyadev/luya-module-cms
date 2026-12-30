@@ -11,13 +11,13 @@ class PhpBlockTest extends CmsFrontendTestCase
     public function testAdminResponse()
     {
         $block = new PhpTestBlock();
-        return $this->assertSame('admin', $block->renderAdmin());
+        $this->assertSame('admin', $block->renderAdmin());
     }
 
     public function testFrontendResponse()
     {
         $block = new PhpTestBlock();
-        return $this->assertSame('frontend', $block->renderFrontend());
+        $this->assertSame('frontend', $block->renderFrontend());
     }
 
     public function testExtraVarsGetter()

@@ -69,6 +69,7 @@ class ConcretImplementationBlock implements BlockInterface
 
     public function renderAdminPreview()
     {
+        return false;
     }
 
     /**

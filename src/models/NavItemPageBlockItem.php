@@ -31,6 +31,11 @@ use yii\helpers\Json;
  * @property integer $timestamp_update
  * @property integer $sort_index
  * @property integer $is_hidden
+ * @property string|null $variation
+ *
+ * @property-read Block|null $block
+ * @property-read NavItemPage|null $navItemPage
+ * @property-read string|null $droppedPageTitle
  *
  * @author Basil Suter <basil@nadar.io>
  * @since 1.0.0
@@ -69,8 +74,8 @@ class NavItemPageBlockItem extends ActiveRecord
         return [
             [['json_config_values', 'json_config_cfg_values'], function ($attribute, $params) {
                 // if its not an array, the attribute is not dirty and has not to be serialized from input.
-                if (is_array($this->$attribute)) {
-                    $data = ArrayHelper::typeCast($this->$attribute);
+                if (is_array($this->{$attribute})) {
+                    $data = ArrayHelper::typeCast($this->{$attribute});
                     foreach ($data as $key => $value) {
                         if ($value === null) {
                             unset($data[$key]);
@@ -86,7 +91,7 @@ class NavItemPageBlockItem extends ActiveRecord
                         $data['__e'] = '__v';
                     }
 
-                    $this->$attribute = Json::encode($data, JSON_FORCE_OBJECT);
+                    $this->{$attribute} = Json::encode($data, JSON_FORCE_OBJECT);
                 }
             }, 'skipOnEmpty' => false],
             [['block_id', 'nav_item_page_id', 'prev_id', 'create_user_id', 'update_user_id', 'timestamp_create', 'timestamp_update', 'sort_index'], 'integer'],
@@ -280,8 +285,9 @@ class NavItemPageBlockItem extends ActiveRecord
     }
 
     /**
+     * Delete all blocks which are placed inside the given block.
      *
-     * @param unknown $blockId
+     * @param integer $blockId
      */
     private function deleteAllSubBlocks($blockId)
     {
@@ -325,6 +331,11 @@ class NavItemPageBlockItem extends ActiveRecord
         }
     }
 
+    /**
+     * Get the title of the page where the block is placed.
+     *
+     * @return string|null
+     */
     public function getDroppedPageTitle()
     {
         // if state makes sure this does not happend when the nav item page is getting deleted and triggers the child delete process.

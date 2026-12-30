@@ -189,9 +189,7 @@ class NavItem extends ActiveRecord implements GenericSearchInterface
                 $this->_type = NavItemRedirect::findOne($this->nav_item_type_id);
             }
 
-            if ($this->_type === null) {
-                $this->_type = false;
-            }
+            $this->_type ??= false;
 
             // set context for the object
             /// 5.4.2016: Discontinue, as the type model does have getNavItem relation

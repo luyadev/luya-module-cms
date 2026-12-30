@@ -96,12 +96,10 @@ class MenuController extends \luya\admin\base\RestController
         foreach (NavContainer::ngRestFind()->with('navs')->all() as $container) {
             $this->getItems($container);
 
-            if (!isset($data['websites'][$container->website_id])) {
-                $data['websites'][$container->website_id] = [
-                    'websiteInfo' => Website::findOne($container->website_id),
-                    'containers' => []
-                ];
-            }
+            $data['websites'][$container->website_id] ??= [
+                'websiteInfo' => Website::findOne($container->website_id),
+                'containers' => []
+            ];
 
             $data['websites'][$container->website_id]['containers'][] = [
                 'containerInfo' => $container,
@@ -139,9 +137,7 @@ class MenuController extends \luya\admin\base\RestController
      */
     private function getGroups()
     {
-        if ($this->_groups === null) {
-            $this->_groups = Group::find()->all();
-        }
+        $this->_groups ??= Group::find()->all();
 
         return $this->_groups;
     }
